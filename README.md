@@ -9,12 +9,14 @@ Custom license plates for GTA VI on VODKA.
 
 VanIty is a lightweight ASI plugin that lets you personalize your vehicle's license plate through a custom, Leonida-inspired editor.
 
+> [!IMPORTANT]
+> **VanIty requires the [VISE plugin loader](https://github.com/letilav0/VISE/releases).** The VISE trainer menu is optional. You can keep using Kerosene as your trainer.
+
 ## Features
 
 - Custom plate text (up to 8 characters, including spaces)
 - Borderless plate editor with live character counter
 - Save notifications and automatic plate restoration
-- No VISE trainer menu required
 
 ## Requirements
 
@@ -26,7 +28,7 @@ Developed for VODKA 0.7.7. Compatibility with other builds is not guaranteed.
 
 ## Installation
 
-1. Close the game.
+1. Close the game. If you haven’t installed the VISE plugin loader yet, install it in your VODKA runner folder first.
 2. Extract the release ZIP.
 3. Place `VanIty.asi` in your existing `plugins` folder.
 4. Launch the game and enter a vehicle.
