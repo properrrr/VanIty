@@ -12,6 +12,8 @@ VanIty is a lightweight ASI plugin that lets you personalize your vehicle's lice
 > [!IMPORTANT]
 > **VanIty requires the [VISE plugin loader](https://github.com/letilav0/VISE/releases).** The VISE trainer menu is optional. You can keep using Kerosene as your trainer.
 
+[Download v0.3.1 beta](https://github.com/properrrr/VanIty/releases/tag/v0.3.1) · [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md)
+
 ## Features
 
 - Custom plate text (up to 8 characters, including spaces)
