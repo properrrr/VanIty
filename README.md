@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="VanIty-Logo.png" width="420" alt="VanIty by Proper — three Leonida license plates">
+  <img src="VanIty-Logo.png" width="850" alt="VanIty by Proper — Custom Plate Editor">
 </p>
 
 # VanIty
