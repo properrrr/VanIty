@@ -12,7 +12,14 @@ VanIty is a lightweight ASI plugin that lets you personalize your vehicle's lice
 > [!IMPORTANT]
 > **VanIty requires the [VISE plugin loader](https://github.com/letilav0/VISE/releases).** The VISE trainer menu is optional. You can keep using Kerosene as your trainer.
 
-[Download v0.3.1 beta](https://github.com/properrrr/VanIty/releases/tag/v0.3.1) · [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md)
+## 📥 Download VanIty
+
+**[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
+
+> [!TIP]
+> In the chosen release's **Assets** section, download the player ZIP named `VanIty-vX.X.X.zip` (for example, `VanIty-v0.3.2.zip` when available). **Do not download** `VanIty-vX.X.X-Source.zip`, `Source code (zip)`, or `Source code (tar.gz)` unless you want to build the plugin yourself.
+
+[Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md)
 
 ## Features
 
@@ -31,8 +38,8 @@ Developed for VODKA 0.7.7. Compatibility with other builds is not guaranteed.
 ## Installation
 
 1. Close the game. If you haven’t installed the VISE plugin loader yet, install it in your VODKA runner folder first.
-2. Extract the release ZIP.
-3. Place `VanIty.asi` in your existing `plugins` folder.
+2. Download the player ZIP from the release's **Assets** section (not a source archive).
+3. Extract the ZIP and place `plugins/VanIty.asi` in your existing VODKA `plugins` folder. Replace the previous `VanIty.asi` if prompted; do not create a nested `plugins/plugins` folder.
 4. Launch the game and enter a vehicle.
 
 When updating, retain `VanIty.ini` to preserve saved plates.
