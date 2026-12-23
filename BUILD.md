@@ -1,4 +1,4 @@
-# Building VanIty v0.4.1
+# Building VanIty v0.4.2
 
 Install Zig 0.15.2 and a POSIX shell (Linux or WSL). From the repository root run:
 
@@ -7,7 +7,7 @@ sh src/build.sh
 ```
 
 Or use `ZIG=/path/to/zig sh src/build.sh` if Zig is not on PATH. On Windows use `src\build.cmd` with Zig on PATH.
-The build produces `build/plugins/VanIty.asi`. The v0.4.1 player ZIP on GitHub Releases includes the compiled ASI and the full plate collection. To use the self-built ASI, close VODKA and replace the plugin in your existing installation; keep your saved INI and installed plate artwork/catalog.
+The build produces `build/plugins/VanIty.asi`. The v0.4.2 player ZIP on GitHub Releases includes the compiled ASI and the full plate collection. To use the self-built ASI, close VODKA and replace the plugin in your existing installation; keep your saved INI and installed plate artwork/catalog.
 
 The plugin targets Scarlett 1.0.2.1, VODKA 0.9.0 and VISE 0.9.7 on Windows x64. Do not remove the runtime target guards.
 

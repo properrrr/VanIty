@@ -17,15 +17,15 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.1, **VanIty-v0.4.1.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
+> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.2, **VanIty-v0.4.2.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
 
-## Features in v0.4.1
+## Features in v0.4.2
 
 - 50 US states and 51 plate designs, including Massachusetts Standard and 250th Anniversary.
 - Custom registration text, up to 8 characters, rendered with the game's native lettering.
-- Automatic, Dark and White lettering choices.
+- Automatic, Dark and White lettering choices, including a fix for vanilla plate styles that previously ignored the selected color.
 - State and design selectors with style counts and smooth keyboard/mouse navigation.
 - Automatic plate and design restoration for matching saved vehicles, including parked restoration.
 - Gameplay input protection while editing: typing F does not exit the vehicle and typing V no longer opens the map. Normal controls resume when the editor closes.

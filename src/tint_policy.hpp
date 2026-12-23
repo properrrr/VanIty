@@ -7,9 +7,15 @@ enum Mode { original=0, dark=1, white=2, automatic=3 };
 // Tested native dark/white layout selection. Keep glyphs and embossing.
 // Custom RGB experiments have been removed.
 constexpr uint32_t darkBit=0x40000000u;
-constexpr bool supported_word(uint32_t stock){
+constexpr bool legacy_word(uint32_t stock){
  const uint32_t high=stock>>24;
  return (stock&0x00ffffffu)==0x00ffffffu&&(high==0x90||high==0xb0||high==0xd0||high==0xf0);
+}
+// Only extend to the nine additional native values observed in the mod shop.
+constexpr bool supported_word(uint32_t w){
+ return legacy_word(w)||w==0x00ffffffu||w==0x10ffffffu||w==0x20ffffffu||
+ w==0x30ffffffu||w==0x40ffffffu||w==0x60ffffffu||w==0x80ffffffu||
+ w==0xa0ffffffu||w==0xc0ffffffu;
 }
 inline int resolve(int mode,int style){
  if(!style_profile::valid_custom(style))return original;
@@ -18,6 +24,7 @@ inline int resolve(int mode,int style){
 }
 constexpr uint32_t replacement(int mode,uint32_t stock){
  if(!supported_word(stock))return stock;
+ if(!legacy_word(stock))return mode==dark?0xd0ffffffu:mode==white?0x90ffffffu:stock;
  if(mode==dark)return stock|darkBit;
  if(mode==white)return stock&~darkBit;
  return stock;

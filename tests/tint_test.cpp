@@ -32,6 +32,15 @@ int main(){
  assert(!can_replace(dark,false,1,1,0x90ffffffu,0x90ffffffu));
  assert(!can_replace(dark,true,1,2,0x90ffffffu,0x90ffffffu));
  assert(!can_replace(dark,true,1,1,0x90ffffffu,0xd0ffffffu));
- assert(!can_replace(white,true,1,1,0x10ffffffu,0x10ffffffu));
+ constexpr uint32_t variants[]={0x00ffffffu,0x10ffffffu,0x20ffffffu,0x30ffffffu,
+   0x40ffffffu,0x60ffffffu,0x80ffffffu,0xa0ffffffu,0xc0ffffffu};
+ for(auto word:variants){
+  assert(can_replace(white,true,1,1,word,word));
+  assert(can_replace(dark,true,1,1,word,word));
+  assert(replacement(dark,word)==0xd0ffffffu);
+  assert(replacement(white,word)==0x90ffffffu);
+  assert(replacement(original,word)==word);
+ }
+ assert(!can_replace(white,true,1,1,0x50ffffffu,0x50ffffffu));
  puts("PASS: native dark/white bit policy, automatic colors, legacy Red migration and conservative guards.");
 }
