@@ -1,7 +1,7 @@
 #pragma once
 // VISE 0.6.0 public ABI 1.7 prefix, independently declared from sdk/include/vise.h.
 // Source: https://github.com/letilav0/VISE/blob/v0.6.0/sdk/include/vise.h
-// See VISE-LICENSE.txt in the repository root. Windows x64 only.
+// VISE MIT license included in Extras. Windows x64 only.
 namespace v59 {
 struct View { const char* data; unsigned long long len; };
 struct Token { unsigned id,generation; };

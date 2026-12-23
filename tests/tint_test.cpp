@@ -1,0 +1,37 @@
+#include <cassert>
+#include <cstdio>
+#include "../src/tint_policy.hpp"
+int main(){
+ using namespace vanity_tint;
+ assert(parse(nullptr)==automatic&&parse(L"")==automatic&&parse(L"Unknown")==original);
+ assert(parse(L"Red")==dark);
+ assert(parse(L"PaletteTest")==automatic);
+ for(int i=0;i<=3;i++)assert(parse(value(i))==i);
+ assert(resolve(automatic,style_profile::standard)==dark);
+ assert(resolve(automatic,style_profile::anniversary)==white);
+ assert(resolve(dark,style_profile::anniversary)==dark);
+ assert(resolve(white,style_profile::standard)==white);
+ assert(resolve(white,style_profile::game)==original);
+ assert(resolve(original,style_profile::anniversary)==original);
+ constexpr uint32_t light[]={0x90ffffffu,0xb0ffffffu};
+ constexpr uint32_t darkWords[]={0xd0ffffffu,0xf0ffffffu};
+ for(int i=0;i<2;i++){
+  assert(replacement(dark,light[i])==darkWords[i]);
+  assert(replacement(dark,darkWords[i])==darkWords[i]);
+  assert(replacement(white,darkWords[i])==light[i]);
+  assert(replacement(white,light[i])==light[i]);
+ }
+ assert(replacement(original,0x90ffffffu)==0x90ffffffu);
+ assert(replacement(dark,0x902020c8u)==0x902020c8u);
+ assert(replacement(white,0xffffffffu)==0xffffffffu);
+ assert(!supported_word(0xffffffffu));
+ assert(!supported_word(0x90fff000u));
+ assert(can_replace(dark,true,1,1,0x90ffffffu,0x90ffffffu));
+ assert(can_replace(white,true,1,1,0xd0ffffffu,0xd0ffffffu));
+ assert(!can_replace(original,true,1,1,0x90ffffffu,0x90ffffffu));
+ assert(!can_replace(dark,false,1,1,0x90ffffffu,0x90ffffffu));
+ assert(!can_replace(dark,true,1,2,0x90ffffffu,0x90ffffffu));
+ assert(!can_replace(dark,true,1,1,0x90ffffffu,0xd0ffffffu));
+ assert(!can_replace(white,true,1,1,0x10ffffffu,0x10ffffffu));
+ puts("PASS: native dark/white bit policy, automatic colors, legacy Red migration and conservative guards.");
+}

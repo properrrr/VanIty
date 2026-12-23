@@ -1,33 +1,29 @@
-# Building VanIty v0.3.1
+# Building VanIty v0.4.0
 
-For the compiled plugin, download the attached ZIP from the [v0.3.1 release](https://github.com/properrrr/VanIty/releases/tag/v0.3.1). The source on the main branch includes the two help messages that were updated in the released binary after compilation. A fresh build may differ at the byte level.
-
-## Windows x64 plugin
-
-Use Zig 0.13.0 and a POSIX shell such as Bash on Linux or WSL. From the repository root, run the following command.
+Install Zig 0.15.2 and a POSIX shell (Linux or WSL). From the repository root run:
 
 ```sh
 sh src/build.sh
 ```
 
-If Zig is outside your PATH, run `ZIG=/path/to/zig sh src/build.sh`. The script cross-compiles the C++17 source and writes `build/plugins/VanIty.asi`.
+Or use `ZIG=/path/to/zig sh src/build.sh` if Zig is not on PATH. On Windows use `src\build.cmd` with Zig on PATH.
+The build produces `build/plugins/VanIty.asi`. The v0.4.0 player ZIP on GitHub Releases includes the compiled ASI and the full plate collection. To use the self-built ASI, close VODKA and replace the plugin in your existing installation; keep your saved INI and installed plate artwork/catalog.
 
-Close the game and copy that ASI to the runner's `plugins` directory. Keep your saved `VanIty.ini`. The VISE loader is required at runtime. The trainer menu is optional.
+The plugin targets Scarlett 1.0.2.1, VODKA 0.9.0 and VISE 0.9.7 on Windows x64. Do not remove the runtime target guards.
 
-This build targets Scarlett 1.0.2.1 and VISE ABI 1.7 on Windows x64. The plate functions depend on that game build. Keep the target checks enabled.
-
-## Offline checks
-
-With Python 3 and g++ installed, run these commands from the repository root.
+## Offline regression tests
 
 ```sh
-python3 check.py
-g++ -std=c++17 check.cpp -o check
-./check
+for test in tests/*.cpp; do
+  exe="/tmp/vanity-$(basename "$test" .cpp)"
+  g++ -std=c++17 -O2 "$test" -o "$exe" || exit
+  case "$test" in
+    *full_catalog_test.cpp) "$exe" assets/catalog.ini || exit ;;
+    *) "$exe" || exit ;;
+  esac
+done
 ```
 
-These checks cover text validation, padding, spacing and profile selection. Test the editor and plate restoration separately in the game.
+These tests cover validation, gameplay input suppression, focus, plate profiles and catalog, navigation, native tint/relief guards, and bounded parked restoration. Live compatibility and FPS depend on the game setup.
 
-## Credits
-
-VanIty by Proper. The VISE ABI declarations and plate implementation draw on [VISE](https://github.com/letilav0/VISE), including its SDK and vise-menu runtime. See [VISE-LICENSE.txt](VISE-LICENSE.txt) for the upstream MIT license.
+VanIty by Proper. VISE SDK portions draw on [VISE](https://github.com/letilav0/VISE) and retain the upstream [MIT license](VISE-LICENSE.txt).

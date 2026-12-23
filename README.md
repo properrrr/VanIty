@@ -5,73 +5,75 @@
 # VanIty
 ### by Proper
 
-Custom license plates for GTA VI on VODKA.
+VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose a custom registration, select a state and plate design, and save your preferences per vehicle.
 
-VanIty is a lightweight ASI plugin that lets you personalize your vehicle's license plate through a custom, Leonida-inspired editor.
-
-> [!IMPORTANT]
-> **VanIty requires the [VISE plugin loader](https://github.com/letilav0/VISE/releases).** The VISE trainer menu is optional. You can keep using Kerosene as your trainer.
+<p align="center">
+  <img src="assets/VanIty-editor.webp" width="536" alt="VanIty editor preview showing a Massachusetts plate">
+</p>
+<p align="center"><sub>Earlier development screenshot. The current editor uses Home and End for its state and design selectors.</sub></p>
 
 ## 📥 Download VanIty
 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> In the chosen release's **Assets** section, download the player ZIP named `VanIty-vX.X.X.zip` (for example, `VanIty-v0.3.2.zip` when available). **Do not download** `VanIty-vX.X.X-Source.zip`, `Source code (zip)`, or `Source code (tar.gz)` unless you want to build the plugin yourself.
+> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.0, **VanIty-v0.4.0.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
 
-[Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md)
+[Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
 
-## Features
+## Features in v0.4.0
 
-- Custom plate text (up to 8 characters, including spaces)
-- Borderless plate editor with live character counter
-- Save notifications and automatic plate restoration
+- 50 US states and 51 plate designs, including Massachusetts Standard and 250th Anniversary.
+- Custom registration text, up to 8 characters, rendered with the game's native lettering.
+- Automatic, Dark and White lettering choices.
+- State and design selectors with style counts and smooth keyboard/mouse navigation.
+- Automatic plate and design restoration for matching saved vehicles, including parked restoration.
+- Gameplay input protection while editing; typing F does not intentionally exit the vehicle.
+- Lightweight idle and rendering paths, with no extra per-frame vehicle scans.
 
 ## Requirements
 
-- GTA VI running on VODKA
-- VISE plugin loader installed and working
-- Windows; borderless or windowed mode recommended
+- Windows x64
+- VODKA 0.9.0
+- [VISE 0.9.7 plugin loader](https://github.com/letilav0/VISE/releases) (the trainer menu is optional; you may continue using Kerosene)
+- Borderless or windowed mode recommended
 
-Developed for VODKA 0.7.7. Compatibility with other builds is not guaranteed.
+Other builds are not guaranteed to be compatible.
 
 ## Installation
 
-1. Close the game. If you haven’t installed the VISE plugin loader yet, install it in your VODKA runner folder first.
-2. Download the player ZIP from the release's **Assets** section (not a source archive).
-3. Extract the ZIP and place `plugins/VanIty.asi` in your existing VODKA `plugins` folder. Replace the previous `VanIty.asi` if prompted; do not create a nested `plugins/plugins` folder.
-4. Launch the game and enter a vehicle.
-
-When updating, retain `VanIty.ini` to preserve saved plates.
+1. Fully close VODKA.
+2. Install VISE if needed.
+3. Download the player ZIP from Releases.
+4. Extract into the VODKA root, merging the included `plugins` folder. Allow replacement of VanIty.asi and the supplied plate collection. Do not create a nested plugins folder.
+5. Leave your existing `plugins/VanIty.ini` and VISE files in place. Back up any custom plate artwork or catalog before upgrading.
+6. Launch, sit in the driver's seat, and press F8.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| F8 | Open plate editor |
-| Ctrl + Shift + V | Alternate editor shortcut |
-| Enter | Apply and save |
-| Escape | Cancel |
+| F8 or Ctrl + Shift + V | Open editor |
+| Home | State selector |
+| End | Design selector |
+| Up / Down or mouse wheel | Move one row |
+| Page Up / Down | Move 11 rows |
+| Enter | Confirm a selection; apply and save in main editor |
+| Esc | Back or cancel |
 
 ## Plate persistence
 
-VanIty stores custom plates locally in `plugins/VanIty.ini`. Restoration uses the vehicle model and plate identity. A newly spawned vehicle with a different random plate may not be recognized as the original vehicle. Persistence across full game restarts is still being tested.
+VanIty stores text, design and lettering preferences in `plugins/VanIty.ini`. Matching uses the model and plate identity, not model alone. A randomized replacement vehicle may not match the original vehicle. Original (game) restores the native plate design.
 
 ## Troubleshooting
 
-- If a plate fails to apply or save, try inserting a space between letters and numbers (for example, `ABC123` → `ABC 123`).
-- If the editor does not open, verify that VISE is loading the plugin and try the alternate shortcut.
+- Verify VISE loads the plugin and try Ctrl + Shift + V if F8 is occupied.
+- If a plate fails to apply, try inserting a space between letters and digits.
 - Use borderless or windowed mode if the editor is not visible.
-- When reporting a bug, include your VODKA and VISE versions, game build, VanIty version and `VanIty.log` (if available).
+- Include your VODKA, VISE and VanIty versions, the game build and `plugins/VanIty.log` in [bug reports](https://github.com/properrrr/VanIty/issues).
 
-## Release status
+## Credits
 
-**v0.3.1 — Preview / test build**
+Created by Proper. Plate imagery is credited in the downloadable README and [source reference index](assets/Texture-Provenance.csv); the artwork retains its respective rights. VISE SDK portions are licensed under the upstream [MIT license](VISE-LICENSE.txt).
 
-Custom GUI, Proper branding, and generalized plate-saving guidance. The latest text patch and restart persistence require further in-game verification.
-
-## Disclaimer
-
-Unofficial, community-made modification. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Intended for offline single-player use. Back up your saves before installing mods. No game files are included.
-
-**Created by Proper.**
+Unofficial community-made mod; not affiliated with Rockstar Games or Take-Two Interactive. Intended for offline single-player use. Back up your saves. No original game assets are included.
