@@ -10,6 +10,12 @@
 namespace vanity_controls {
 constexpr unsigned long long disableAction = 0xF863094301664992ULL;
 constexpr unsigned exitAction = 0xFEFAB9B4u;
+constexpr unsigned mapAction = 0xE31C6A41u; // INPUT_MAP
+constexpr unsigned frontendSelectAction = 0x171910DCu; // INPUT_FRONTEND_SELECT
+constexpr unsigned frontend[] = {
+  0xD82E0BD2u, 0x4A903C11u, 0xC7B5340Au, 0x156F7119u,
+  mapAction, frontendSelectAction
+};
 constexpr unsigned actions[] = {
   exitAction, // INPUT_VEH_EXIT -- protect this first; failure is fatal.
   0xCEFD9220u, // INPUT_ENTER
@@ -29,7 +35,8 @@ constexpr unsigned actions[] = {
   0xB73BCA77u, 0xF19BE385u, 0xB28318C0u, 0x5482C195u, // context
   0x4CF871D0u, 0xAC4BD4F1u, 0x80F28E95u, 0xF72F6DE8u, // phone, wheel, player menu, character switch
   0x7F8D09B8u, 0x098C0832u, 0x9EFB5650u, 0xA987235Fu, 0xD2047988u, // camera
-  0xD82E0BD2u, 0x4A903C11u, 0xC7B5340Au, 0x156F7119u // pause, accept, cancel
+  0xD82E0BD2u, 0x4A903C11u, 0xC7B5340Au, 0x156F7119u, // pause, accept, cancel
+  mapAction, frontendSelectAction // map and View/Touchpad frontend selection
 };
 inline int disable(const v59::Host* host,unsigned pad,unsigned action){
   v59::Native n{};
@@ -44,7 +51,6 @@ inline bool suppressGameplay(const v59::Host* host){
   // Additional actions are best-effort; their availability may vary.
   for(unsigned i=1;i<sizeof(actions)/sizeof(actions[0]);++i)disable(host,0,actions[i]);
   // Frontend input is also dispatched through pad 2 in scripts.
-  constexpr unsigned frontend[]={0xD82E0BD2u,0x4A903C11u,0xC7B5340Au,0x156F7119u};
   for(unsigned action:frontend)disable(host,2,action);
   return true;
 }

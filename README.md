@@ -10,25 +10,25 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 <p align="center">
   <img src="assets/VanIty-editor.webp" width="536" alt="VanIty editor preview showing a Massachusetts plate">
 </p>
-<p align="center"><sub>Earlier development screenshot. The current editor uses Home and End for its state and design selectors.</sub></p>
+<p align="center"><sub>VanIty v0.4.1 editor showing the Massachusetts Standard plate.</sub></p>
 
 ## 📥 Download VanIty
 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.0, **VanIty-v0.4.0.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
+> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.1, **VanIty-v0.4.1.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
 
-## Features in v0.4.0
+## Features in v0.4.1
 
 - 50 US states and 51 plate designs, including Massachusetts Standard and 250th Anniversary.
 - Custom registration text, up to 8 characters, rendered with the game's native lettering.
 - Automatic, Dark and White lettering choices.
 - State and design selectors with style counts and smooth keyboard/mouse navigation.
 - Automatic plate and design restoration for matching saved vehicles, including parked restoration.
-- Gameplay input protection while editing; typing F does not intentionally exit the vehicle.
+- Gameplay input protection while editing: typing F does not exit the vehicle and typing V no longer opens the map. Normal controls resume when the editor closes.
 - Lightweight idle and rendering paths, with no extra per-frame vehicle scans.
 
 ## Requirements
@@ -48,6 +48,8 @@ Other builds are not guaranteed to be compatible.
 4. Extract into the VODKA root, merging the included `plugins` folder. Allow replacement of VanIty.asi and the supplied plate collection. Do not create a nested plugins folder.
 5. Leave your existing `plugins/VanIty.ini` and VISE files in place. Back up any custom plate artwork or catalog before upgrading.
 6. Launch, sit in the driver's seat, and press F8.
+
+Existing v0.4.0 users can replace only the ASI; your plate collection and saved INI remain unchanged.
 
 ## Controls
 

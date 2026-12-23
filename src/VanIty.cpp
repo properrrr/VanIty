@@ -675,11 +675,11 @@ extern "C" __declspec(dllexport) int vise_plugin_init(const Host* host,Info* inf
  while(n&&ini[n-1]!=L'\\')--n;
  if(!n)return 8;wcscpy(ini+n,L"VanIty.ini");
  wcscpy(logfile,ini);wcscpy(logfile+n,L"VanIty.log");
- trace("VanIty 0.4.0 init");
+ trace("VanIty 0.4.1 init");
  if(!compatible(host)||!info||h||state){trace("Host ABI mismatch or duplicate init");return 2;}
  vanity_style::init(host,ini,n);
- *info={sizeof(Info),1,7,view("VanIty"),view("0.4.0"),view("Proper")};
+ *info={sizeof(Info),1,7,view("VanIty"),view("0.4.1"),view("Proper")};
  h=host;int result=h->register_tick(h->ctx,tick,nullptr,&token);
- if(result){trace("Tick registration failed");h=nullptr;}else logmsg("VanIty 0.4.0: F8 / Ctrl+Shift+V registered");return result;
+ if(result){trace("Tick registration failed");h=nullptr;}else logmsg("VanIty 0.4.1: F8 / Ctrl+Shift+V registered");return result;
 }
 extern "C" __declspec(dllexport) void vise_plugin_shutdown(const Host*){InterlockedExchange(&cancelEditor,1);vanity_style::clear_all();if(h){const Host* host=h;host->unregister_tick(host->ctx,token);h=nullptr;}}
