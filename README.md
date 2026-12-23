@@ -10,7 +10,7 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 <p align="center">
   <img src="assets/VanIty-editor.webp" width="536" alt="VanIty editor preview showing a Massachusetts plate">
 </p>
-<p align="center"><sub>VanIty v0.4.1 editor showing the Massachusetts Standard plate.</sub></p>
+<p align="center"><sub>VanIty editor showing the Massachusetts Standard plate.</sub></p>
 
 ## 📥 Download VanIty
 
@@ -20,6 +20,10 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 > Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.2, **VanIty-v0.4.2.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
+
+## What’s new in v0.4.2
+
+Fixed an issue where some vanilla plate styles kept their original lettering color on custom plates. Auto, Dark and White now work on the affected styles without a trip to the mod shop. Your vehicle keeps its original plate style underneath.
 
 ## Features in v0.4.2
 
@@ -49,7 +53,7 @@ Other builds are not guaranteed to be compatible.
 5. Leave your existing `plugins/VanIty.ini` and VISE files in place. Back up any custom plate artwork or catalog before upgrading.
 6. Launch, sit in the driver's seat, and press F8.
 
-Existing v0.4.0 users can replace only the ASI; your plate collection and saved INI remain unchanged.
+**Updating from v0.4.0 or v0.4.1?** Close VODKA and replace only `plugins/VanIty.asi`. Keep your plate collection and `plugins/VanIty.ini`.
 
 ## Controls
 
