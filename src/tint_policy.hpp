@@ -24,10 +24,7 @@ inline int resolve(int mode,int style){
 }
 constexpr uint32_t replacement(int mode,uint32_t stock){
  if(!supported_word(stock))return stock;
- if(!legacy_word(stock))return mode==dark?0xd0ffffffu:mode==white?0x90ffffffu:stock;
- if(mode==dark)return stock|darkBit;
- if(mode==white)return stock&~darkBit;
- return stock;
+ return mode==dark?0xd0ffffffu:mode==white?0x90ffffffu:stock;
 }
 constexpr bool can_replace(int mode,bool callerMatched,uint64_t expectedGlyph,uint64_t emittedGlyph,uint32_t expected,uint32_t emitted){
  return (mode==dark||mode==white)&&callerMatched&&expectedGlyph==emittedGlyph&&expected==emitted&&supported_word(expected);

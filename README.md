@@ -17,15 +17,16 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.2, **VanIty-v0.4.2.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
+> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.3, **VanIty-v0.4.3.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
 
-## What’s new in v0.4.2
+## What’s new in v0.4.3
 
-Fixed an issue where some vanilla plate styles kept their original lettering color on custom plates. Auto, Dark and White now work on the affected styles without a trip to the mod shop. Your vehicle keeps its original plate style underneath.
+- **Lettering fix.** Custom plates now use consistent Dark and White lettering on specialty plates such as UVC Black. Auto still selects the color for each design. Your original mod shop selection stays intact.
+- **Rendering improvements.** VanIty skips empty vehicle slots and avoids two Windows memory queries per matching plate draw. It still checks vehicle identity before applying custom artwork.
 
-## Features in v0.4.2
+## Features in v0.4.3
 
 - 50 US states and 51 plate designs, including Massachusetts Standard and 250th Anniversary.
 - Custom registration text, up to 8 characters, rendered with the game's native lettering.
@@ -53,7 +54,7 @@ Other builds are not guaranteed to be compatible.
 5. Leave your existing `plugins/VanIty.ini` and VISE files in place. Back up any custom plate artwork or catalog before upgrading.
 6. Launch, sit in the driver's seat, and press F8.
 
-**Updating from v0.4.0 or v0.4.1?** Close VODKA and replace only `plugins/VanIty.asi`. Keep your plate collection and `plugins/VanIty.ini`.
+**Updating from v0.4.0, v0.4.1 or v0.4.2?** Close VODKA and replace only `plugins/VanIty.asi`. Keep your plate collection and `plugins/VanIty.ini`.
 
 ## Controls
 

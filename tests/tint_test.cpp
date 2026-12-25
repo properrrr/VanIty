@@ -16,10 +16,10 @@ int main(){
  constexpr uint32_t light[]={0x90ffffffu,0xb0ffffffu};
  constexpr uint32_t darkWords[]={0xd0ffffffu,0xf0ffffffu};
  for(int i=0;i<2;i++){
-  assert(replacement(dark,light[i])==darkWords[i]);
-  assert(replacement(dark,darkWords[i])==darkWords[i]);
-  assert(replacement(white,darkWords[i])==light[i]);
-  assert(replacement(white,light[i])==light[i]);
+  assert(replacement(dark,light[i])==darkWords[0]);
+  assert(replacement(dark,darkWords[i])==darkWords[0]);
+  assert(replacement(white,darkWords[i])==light[0]);
+  assert(replacement(white,light[i])==light[0]);
  }
  assert(replacement(original,0x90ffffffu)==0x90ffffffu);
  assert(replacement(dark,0x902020c8u)==0x902020c8u);

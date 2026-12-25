@@ -157,8 +157,13 @@ struct Slot{
  volatile LONG64 data,vehicle,visual,owner,key,font,normalKey;
 };
 static Slot slots[8]{};
+// Publish occupied slots after the writer completes the identity update.
+// Readers still verify the live vehicle, descriptor and generation.
+static volatile LONG occupied=0;
+static LONG slot_bit(Slot& slot){return 1L<<(&slot-slots);}
 static unsigned nextSlot=0;
 static void reset(Slot& slot){
+ InterlockedAnd(&occupied,~slot_bit(slot));
  InterlockedIncrement(&slot.seq);
  InterlockedExchange64(&slot.data,0);slot.reported=false;slot.tintReported=false;slot.reliefReported=false;
  InterlockedIncrement(&slot.seq);
@@ -171,11 +176,24 @@ static void clear_vehicle(const Identity& s){
  for(auto& slot:slots)if(atom64(&slot.data)==s.data||(atom64(&slot.vehicle)==s.vehicle&&atom32(&slot.id)==(LONG)s.id))reset(slot);
 }
 static void clear_car(Car car){Identity s{};if(snapshot(car,&s))clear_vehicle(s);}
+// Addresses were checked during binding and are revalidated in poll.
+// Check the actual live identity every draw, even if two draws share a frame.
+__attribute__((noinline)) static bool live_pair(U v,unsigned id,U visual,U owner){
+ return *(const volatile unsigned*)(v+0x9c)==id && *(const volatile U*)(visual+8)==owner;
+}
+__attribute__((noinline)) static bool draw_identity(U v,unsigned id,U visual,U owner){
+ if(v<0x10000 || visual<0x10000 || v>0x7fffffffffffULL-0xa0 ||
+    visual>0x7fffffffffffULL-16 || !id || !owner)return false;
+ __try{
+  return live_pair(v,id,visual,owner);
+ }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
+}
 static void detour(void* data,void* output){
  U caller=(U)__builtin_return_address(0);
  original(data,output);
  if(!data||!output)return;
- for(auto& slot:slots){
+ for(unsigned bits=(unsigned)atom32(&occupied);bits;bits&=bits-1){
+  auto& slot=slots[__builtin_ctz(bits)];
   if(atom64(&slot.data)!=(U)data)continue;
   LONG seq=atom32(&slot.seq);if(seq&1)continue;
   U v=atom64(&slot.vehicle),visual=atom64(&slot.visual),owner=atom64(&slot.owner),key=atom64(&slot.key),font=atom64(&slot.font);
@@ -185,10 +203,10 @@ static void detour(void* data,void* output){
   bool relief=atom32(&slot.reliefEnabled)!=0;
   unsigned stockNormal=(unsigned)atom32(&slot.stockNormal),flatNormal=(unsigned)atom32(&slot.flatNormal);
   if(seq!=atom32(&slot.seq)||atom64(&slot.data)!=(U)data)continue;
-  unsigned verifiedID=0;U verifiedOwner=0;
+
   // Read the generation-counted entity/visual identity only if the current
   // render argument matches a slot. A recycled object cannot use stale art.
-  if(!read(v+0x9c,&verifiedID,4)||verifiedID!=id||!read(visual+8,&verifiedOwner,8)||verifiedOwner!=owner)continue;
+  if(!draw_identity(v,id,visual,owner))continue;
   const auto* p=(const unsigned char*)data;auto* out=(unsigned char*)output;
   __try{
    if(*(const unsigned*)(p+8)!=ctx||*(const U*)(p+0x18)!=key||*(const U*)(p+0x88)!=font||
@@ -323,6 +341,7 @@ static bool ensure(Car car,int style,int mode){
  InterlockedExchange(&slot.stockNormal,relief.stock);InterlockedExchange(&slot.flatNormal,relief.flat);
  InterlockedExchange(&slot.reliefHits,0);slot.reliefReported=false;
  InterlockedExchange64(&slot.data,s.data);InterlockedIncrement(&slot.seq);
+ InterlockedOr(&occupied,slot_bit(slot));
  char b[200];unsigned nativeColor=0;read(s.data+0xa8,&nativeColor,4);
  snprintf(b,sizeof b,"%s bound: ECS=%08X data=%016llX stock=%u custom=%u tint=%s nativeWord=%08X",style_profile::label(style),s.id,s.data,stockIdx,customIdx,vanity_tint::label(tint),nativeColor);line(b);
  return true;
