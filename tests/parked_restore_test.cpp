@@ -44,5 +44,11 @@ int main(){
  }
  assert(visited==33&&visits==5&&batch==8);
  assert(!s.due(4599)&&s.due(4600));
+ Schedule early;
+ early.begin(1000,3);early.adapt(1000,1000,false,false);
+ assert(early.next==2500&&early.take()==0);
+ early.adapt(1750,1000,false,true);assert(early.next==6250&&early.take()==1);
+ early.adapt(2500,1000,true,true);assert(early.next==6250&&early.take()==2);
+ early.begin(16000,0);early.adapt(16000,1000,false,false);assert(early.next==20500);
  puts("PASS: cached legacy/style-only profiles, exact unique identity, capped managed array, 8-item/750ms processing budget.");
 }

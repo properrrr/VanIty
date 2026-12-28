@@ -3,6 +3,7 @@
 #include <wchar.h>
 #include <string.h>
 #include "style_profile.hpp"
+#include "position.hpp"
 #include "tint_policy.hpp"
 
 // Bounded, allocation-free saved-profile index. Parsing happens only on
@@ -12,11 +13,11 @@ namespace parked_restore {
 using Model=uint64_t;
 constexpr unsigned maxProfiles=512,maxNearby=32,batch=8;
 constexpr uint64_t refreshMs=4500,visitMs=750;
-enum Section { registration,style,lettering };
+enum Section { registration,style,lettering,indent };
 struct Profile {
  Model model;
  char stock[9],custom[9];
- int design,mode;
+ int design,mode;unsigned spaces;
 };
 inline bool plate_text(const wchar_t* text,char out[9],size_t n){
  if(!text||!n||n>8||text[0]==L' '||text[n-1]==L' ')return false;
@@ -57,12 +58,13 @@ struct Index {
   Profile* p=nullptr;
   for(unsigned i=0;i<count;i++)if(entries[i].model==model&&!strcmp(entries[i].stock,stock)){p=&entries[i];break;}
   if(!p){
-   if(section==lettering)return true;
+   if(section==lettering||section==indent)return true;
    if(count>=maxProfiles){overflow=true;return false;}
    p=&entries[count++];*p={};p->model=model;strcpy(p->stock,stock);p->mode=vanity_tint::automatic;
   }
   if(section==registration)strcpy(p->custom,custom);
   else if(section==style)p->design=design;
+  else if(section==indent){if(val[0]>=L'1'&&val[0]<=L'7'&&!val[1])p->spaces=val[0]-L'0';}
   else p->mode=vanity_tint::parse(val);
   return true;
  }
@@ -85,6 +87,8 @@ struct Index {
   const Profile* found=nullptr;
   for(unsigned i=lower(m);i<count&&entries[i].model==m;i++){
    const Profile& p=entries[i];
+   // Skip unusable legacy placeholders before testing for ambiguity.
+   if(position::placeholder(p.stock)||position::placeholder(p.custom))continue;
    // Never guess on model alone or normalize spaces while identifying
    // a parked vehicle. Ambiguous registrations must wait for F8.
    if(strcmp(text,p.stock)&&(!*p.custom||strcmp(text,p.custom)))continue;
@@ -107,6 +111,10 @@ struct Schedule {
  unsigned cursor=0,count=0;
  bool due(uint64_t now)const{return now>=next;}
  void begin(uint64_t now,unsigned n){cursor=0;count=n;next=now+refreshMs;}
+ void adapt(uint64_t now,uint64_t ready,bool already,bool restored){
+  if(restored&&!already)next=now+refreshMs;
+  else if(!restored&&now>=ready&&now-ready<15000&&next>now+1500)next=now+1500;
+ }
  bool pending()const{return cursor<count;}
  unsigned take(){return cursor++;}
  void discard(){cursor=count=0;}

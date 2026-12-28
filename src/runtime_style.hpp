@@ -152,7 +152,7 @@ static bool snapshot(Car car,Identity* s){
 // Context and owner generation must still match at each draw. The game
 // continues to own the stock data. Slots contain no borrowed texture refs.
 struct Slot{
- volatile LONG seq,context,id,stockIndex,customIndex,style,hits,tint,tintHits,tintOriginal,tintApplied,reliefEnabled,stockNormal,flatNormal,reliefHits;
+ volatile LONG indent,seq,context,id,stockIndex,customIndex,style,hits,tint,tintHits,tintOriginal,tintApplied,reliefEnabled,stockNormal,flatNormal,reliefHits;
  bool reported,tintReported,reliefReported; // script thread only
  volatile LONG64 data,vehicle,visual,owner,key,font,normalKey;
 };
@@ -192,6 +192,7 @@ static void detour(void* data,void* output){
  U caller=(U)__builtin_return_address(0);
  original(data,output);
  if(!data||!output)return;
+
  for(unsigned bits=(unsigned)atom32(&occupied);bits;bits&=bits-1){
   auto& slot=slots[__builtin_ctz(bits)];
   if(atom64(&slot.data)!=(U)data)continue;
@@ -221,12 +222,17 @@ static void detour(void* data,void* output){
    }
    // This callsite and field layout were observed in beta 4 live draws.
    // Do NOT change either glyph atlas descriptor (+0x20/+0x24).
-   // Only change the observed native dark/light bit; keep native glyphs.
+   // Custom spacing changes the emitted string only.
    // Only an opted-in vehicle and identical native/emitted values qualify.
-   if(tint&&atom32(&tintCallerVerified)&&caller==base+0x52e530f){
+   unsigned offset=(unsigned)atom32(&slot.indent);
+   if((tint||offset)&&atom32(&tintCallerVerified)&&caller==base+0x52e530f){
     U glyph=0,emittedGlyph=0;unsigned stockValue=0,emittedValue=0;
     memcpy(&glyph,p+0xa0,8);memcpy(&emittedGlyph,out,8);
     memcpy(&stockValue,p+0xa8,4);memcpy(&emittedValue,out+8,4);
+    if(offset&&seq==atom32(&slot.seq)){
+     U moved=glyph==emittedGlyph?position::shift(glyph,offset):emittedGlyph;
+     if(moved!=emittedGlyph)memcpy(out,&moved,8);
+    }
     if(vanity_tint::can_replace(tint,true,glyph,emittedGlyph,stockValue,emittedValue)&&seq==atom32(&slot.seq)){
      unsigned replacement=vanity_tint::replacement(tint,stockValue);
      memcpy(out+8,&replacement,4);
@@ -242,11 +248,13 @@ static void detour(void* data,void* output){
   return;
  }
 }
+static bool installedThisBatch=false;
 static bool install_hook(){
  if(vise_handle_valid(hook))return true;
  if(!capability(h,view("hooks"))||!match(0x52e5430,rendererSig,sizeof rendererSig))return false;
  vise_hook_desc_v1 desc{};desc.size=sizeof desc;desc.target_rva=0x52e5430;desc.detour=(void*)&detour;
  desc.original=(void**)&original;desc.expected=rendererSig;desc.expected_len=sizeof rendererSig;
+ installedThisBatch=true;
  auto rc=full->register_hook(full->ctx,&desc,&hook);
  char b[100];snprintf(b,sizeof b,"Renderer hook status=%d original=%p",int(rc),(void*)original);line(b);
  return rc==VISE_OK&&original&&vise_handle_valid(hook);
@@ -316,11 +324,13 @@ static bool prepare(Car car,int style,int mode){
  unsigned stockIdx=0,customIdx=0;ReliefPair relief{};
  return validate(s,style,&stockIdx,&customIdx,&relief)&&install_hook();
 }
-static bool ensure(Car car,int style,int mode){
+static bool ensure(Car car,int style,int mode,unsigned spaces=0){
+ const wchar_t* design=style_profile::value(style);
+ if(design&&!wcscmp(design,L"US_FL_EndlessSummer"))spaces=7; // saturate at last available slot
  int tint=vanity_tint::resolve(mode,style);
  if(stopped||!full||!available(style)||!base||(!original&&!match(0x52e5430,rendererSig,sizeof rendererSig)))return false;
- Identity s{};if(!snapshot(car,&s)||!tint_check(tint))return false;
- for(auto& slot:slots)if(same(&slot,s)&&atom32(&slot.style)==(LONG)style&&atom32(&slot.tint)==(LONG)tint)return true;
+ Identity s{};if(!snapshot(car,&s)||!tint_check(tint||spaces))return false;
+ for(auto& slot:slots)if(same(&slot,s)&&atom32(&slot.style)==(LONG)style&&atom32(&slot.tint)==(LONG)tint){if((unsigned)atom32(&slot.indent)!=spaces){InterlockedExchange(&slot.indent,spaces);}return true;}
  unsigned stockIdx=0,customIdx=0;ReliefPair relief{};
  if(!validate(s,style,&stockIdx,&customIdx,&relief)||!install_hook())return false;
  Identity fresh{};if(!snapshot(car,&fresh)||fresh.data!=s.data||fresh.vehicle!=s.vehicle||fresh.id!=s.id||
@@ -331,7 +341,7 @@ static bool ensure(Car car,int style,int mode){
  if(!dest){dest=&slots[nextSlot++%8];reset(*dest);}
  auto& slot=*dest;
  InterlockedIncrement(&slot.seq);
- InterlockedExchange64(&slot.vehicle,s.vehicle);InterlockedExchange64(&slot.visual,s.visual);
+ InterlockedExchange(&slot.indent,spaces);InterlockedExchange64(&slot.vehicle,s.vehicle);InterlockedExchange64(&slot.visual,s.visual);
  InterlockedExchange64(&slot.owner,s.owner);InterlockedExchange64(&slot.key,s.key);
  InterlockedExchange64(&slot.font,s.font);InterlockedExchange(&slot.id,s.id);
  InterlockedExchange(&slot.context,s.context);InterlockedExchange(&slot.stockIndex,stockIdx);

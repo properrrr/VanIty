@@ -17,18 +17,21 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.4.3, **VanIty-v0.4.3.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
+> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.5.0, **VanIty-v0.5.0.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
 
-## What’s new in v0.4.3
+## What’s new in v0.5.0
 
-- **Lettering fix.** Custom plates now use consistent Dark and White lettering on specialty plates such as UVC Black. Auto still selects the color for each design. Your original mod shop selection stays intact.
-- **Rendering improvements.** VanIty skips empty vehicle slots and avoids two Windows memory queries per matching plate draw. It still checks vehicle identity before applying custom artwork.
+- Florida now includes Standard and Endless Summer. Endless Summer shifts lettering toward the right when space permits.
+- Leading spaces on custom designs adjust the display without changing the saved registration.
+- Parked cars retry restoration during loading, then return to normal scanning after a successful restoration.
+- Old `BOB  RU` placeholder profiles no longer block a unique saved registration. Recovery requires a matching stored vehicle copy.
+- Some dual-plate vehicles may still update only one plate. Front plate removal is not included.
 
-## Features in v0.4.3
+## Features
 
-- 50 US states and 51 plate designs, including Massachusetts Standard and 250th Anniversary.
+- 50 US states and 52 plate designs, including Massachusetts Standard and 250th Anniversary.
 - Custom registration text, up to 8 characters, rendered with the game's native lettering.
 - Automatic, Dark and White lettering choices, including a fix for vanilla plate styles that previously ignored the selected color.
 - State and design selectors with style counts and smooth keyboard/mouse navigation.
@@ -39,8 +42,8 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 ## Requirements
 
 - Windows x64
-- VODKA 0.9.0
-- [VISE 0.9.7 plugin loader](https://github.com/letilav0/VISE/releases) (the trainer menu is optional; you may continue using Kerosene)
+- VODKA with game build 1.0.2.1
+- [VISE plugin loader](https://github.com/letilav0/VISE/releases) (the trainer menu is optional; you may continue using Kerosene)
 - Borderless or windowed mode recommended
 
 Other builds are not guaranteed to be compatible.
@@ -54,7 +57,7 @@ Other builds are not guaranteed to be compatible.
 5. Leave your existing `plugins/VanIty.ini` and VISE files in place. Back up any custom plate artwork or catalog before upgrading.
 6. Launch, sit in the driver's seat, and press F8.
 
-**Updating from v0.4.0, v0.4.1 or v0.4.2?** Close VODKA and replace only `plugins/VanIty.asi`. Keep your plate collection and `plugins/VanIty.ini`.
+**Updating from v0.4.x?** Install the full player package for the updated catalog and Florida artwork. Keep your INI.
 
 ## Controls
 
@@ -70,7 +73,7 @@ Other builds are not guaranteed to be compatible.
 
 ## Plate persistence
 
-VanIty stores text, design and lettering preferences in `plugins/VanIty.ini`. Matching uses the model and plate identity, not model alone. A randomized replacement vehicle may not match the original vehicle. Original (game) restores the native plate design.
+VanIty stores text, design, spacing and lettering preferences in `plugins/VanIty.ini`. Matching uses the model and plate identity, not model alone. A randomized replacement vehicle may not match the original vehicle. Original (game) restores the native plate design.
 
 ## Troubleshooting
 
@@ -81,6 +84,8 @@ VanIty stores text, design and lettering preferences in `plugins/VanIty.ini`. Ma
 
 ## Credits
 
-Created by Proper. Plate imagery is credited in the downloadable README and [source reference index](assets/Texture-Provenance.csv); the artwork retains its respective rights. VISE SDK portions are licensed under the upstream [MIT license](VISE-LICENSE.txt).
+Created by Proper. Thanks to [c4k3ss](https://github.com/c4k3ss/GTA-VI-Plate-Fix) for documenting the placeholder issue. VanIty handles recovery independently.
+
+Plate imagery is credited in the downloadable README and [source reference index](assets/Texture-Provenance.csv); the artwork retains its respective rights. VISE SDK portions are licensed under the upstream [MIT license](VISE-LICENSE.txt).
 
 Unofficial community-made mod; not affiliated with Rockstar Games or Take-Two Interactive. Intended for offline single-player use. Back up your saves. No original game assets are included.

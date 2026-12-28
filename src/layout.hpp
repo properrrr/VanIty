@@ -56,7 +56,7 @@ static void drawPanel(Canvas& c,const char* stock,int count,int hover,bool inval
  c.box(346,330,166,42,9,hover==9?0x353e57:0x22293c);
  c.text(353,330,142,42,style_profile::design(style),15,white,1,1);
  c.text(491,330,15,42,"v",14,muted,1,1);
- c.text(12,385,512,22,invalid?"Use 1-8 letters or digits, with spaces inside only.":style&&!vanity_style::available(style)?"Artwork missing. Check VanIty/Plates.":"Type directly on the plate. Spaces are optional.",16,invalid?pink:white,1,1);
+ c.text(12,385,512,22,invalid?"Check text. Leading spaces need a custom design.":style&&!vanity_style::available(style)?"Artwork missing. Check VanIty/Plates.":"Leading spaces shift custom text right (8 slots).",16,invalid?pink:white,1,1);
  if(style){
   c.box(30,410,18,18,4,hover==6?0x51647c:0x444e66);
   c.box(32,412,14,14,3,tint?mint:0x101421);

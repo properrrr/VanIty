@@ -37,6 +37,11 @@ static int editorStyle;  // UI thread owns this while the editor is open.
 static int editorTint;
 #include "style_profile.hpp"
 #include "tint_policy.hpp"
+#include "position.hpp"
+static unsigned inputSpaces;
+static unsigned saved_spaces(const wchar_t* k){
+ unsigned n=GetPrivateProfileIntW(L"LeadingSpaces",k,0,ini);return n<=7?n:0;
+}
 #include "runtime_style.hpp"
 #include "parked_restore.hpp"
 static bool parkedDirty=true,parkedDisabled=false;
@@ -182,7 +187,9 @@ static bool plate(Car c,char*out,const char* desired=nullptr,bool parked=false,c
  if(parked&&!vanity_style::plate_signature(data))return false;
  if(!decode(data,out)){if(interactive)trace("Could not decode existing text");return false;}
  if(expected&&strcmp(out,expected))return false;
- if(!desired||!strcmp(out,desired))return true;
+ if(!desired)return true;
+ if(position::placeholder(desired))return false;
+ if(!strcmp(out,desired))return true;
  if(!region(data,0x90,0xcc))return false;
  char centered[9];padded(desired,centered);
  for(int attempt=0;attempt<2;attempt++){
@@ -339,7 +346,7 @@ static LRESULT CALLBACK windowProc(HWND w,UINT m,WPARAM a,LPARAM b){
   trace("Editor apply rejected: no editor focus before submission");SendMessageA(w,WM_CLOSE,0,0);return 0;}
 
  GetWindowTextA(field,input,sizeof input);
- if(!valid(input)){invalid=true;InvalidateRect(w,NULL,FALSE);SetFocus(field);return 0;}
+ if(!position::split(input,inputSpaces)||!valid(input)||position::placeholder(input)||(inputSpaces&&!editorStyle)){invalid=true;InvalidateRect(w,NULL,FALSE);SetFocus(field);return 0;}
  trace("Editor apply explicitly confirmed while focused");submitted=true;DestroyWindow(w);return 0;}
  if(m==WM_CLOSE||(m==WM_COMMAND&&LOWORD(a)==IDCANCEL)){submitted=false;input[0]=0;DestroyWindow(w);return 0;}
  if(m==WM_DESTROY){KillTimer(w,1);PostQuitMessage(0);return 0;}
@@ -355,7 +362,7 @@ static DWORD WINAPI editor(void*){
  field=CreateWindowExA(0,"EDIT",input,WS_VISIBLE|WS_CHILD|ES_CENTER|ES_UPPERCASE|ES_AUTOHSCROLL,editX(editorStyle),177,editWidth(editorStyle),78,w,(HMENU)10,self,NULL);
  if(!field||!SetTimer(w,1,100,NULL)||InterlockedCompareExchange(&cancelEditor,0,0)){input[0]=0;DestroyWindow(w);}
  else{
- SendMessageA(field,WM_SETFONT,(WPARAM)f,TRUE);SendMessageA(field,EM_SETLIMITTEXT,14,0);
+ SendMessageA(field,WM_SETFONT,(WPARAM)f,TRUE);SendMessageA(field,EM_SETLIMITTEXT,8,0);
  trace("Borderless editor opened");ShowWindow(w,SW_SHOW);SetForegroundWindow(w);SetFocus(field);SendMessageA(field,EM_SETSEL,0,-1);
  MSG msg;int messageResult;
  while((messageResult=GetMessageA(&msg,NULL,0,0))>0){
@@ -411,7 +418,7 @@ static void identify(U model,const char* currentText){
  const char* start=row+17;const char* eq=strchr(start,'=');
  if(!eq||eq-start>8||eq==start)continue;
  char stock[10]={};memcpy(stock,start,eq-start);
- if(!valid(stock))continue;
+ if(!valid(stock)||position::placeholder(stock))continue;
  if(!strcmp(stock,currentText))return;
  if(!strcmp(eq+1,currentText)){strcpy(candidate,stock);hits++;}
  }
@@ -440,8 +447,8 @@ static void identify(U model,const char* currentText){
   parkedEnabled=GetPrivateProfileIntW(L"Options",L"ParkedRestore",1,ini)!=0;
   if(!parkedEnabled){trace("Parked restore disabled by INI option.");return false;}
   static wchar_t rows[32768];
-  const wchar_t* names[]={L"Plates",L"Styles",L"Lettering"};
-  for(unsigned i=0;i<3;i++){
+  const wchar_t* names[]={L"Plates",L"Styles",L"Lettering",L"LeadingSpaces"};
+  for(unsigned i=0;i<4;i++){
    rows[0]=0;DWORD n=GetPrivateProfileSectionW(names[i],rows,32768,ini);
    if(n>=32766){parkedProfiles.reset();trace("Parked restore skipped: oversized INI section.");return false;}
    for(wchar_t* row=rows;*row;row+=wcslen(row)+1)
@@ -486,34 +493,60 @@ static void identify(U model,const char* currentText){
   for(unsigned i=0;i<found;i++)append_candidate(copy[i],count);
   return count;
  }
+// Read the stored text only for a placeholder. Require a unique known profile.
+static const parked_restore::Profile* recover_profile(Car car,U model){
+ if(parkedDirty&&!load_parked_profiles())return nullptr;
+ if(!parkedProfiles.contains(model))return nullptr;
+ vanity_style::Identity id{};if(!vanity_style::snapshot(car,&id))return nullptr;
+ U component=0;
+ __try{component=((U(*)(unsigned))(base+0x4e68150))(id.id);}
+ __except(EXCEPTION_EXECUTE_HANDLER){return nullptr;}
+ char raw[8],text[10]{};
+ if(!component||!vanity_style::read(component+0x508,raw,8)||!position::mirror(raw,text))return nullptr;
+ auto p=parkedProfiles.match(model,text);
+ if(!p||position::placeholder(p->stock)||position::placeholder(p->custom))return nullptr;
+ return p;
+}
+ static bool parkedRestored=false;
  static bool try_parked(Car car){
   if(!present(car))return false;
   Native n{};
-  if(!query_native(0xA03313B33C26950BULL,car,2,1,n)||!n.returns[0])return false;
+
   if(!query_native(0x6DEF2C9A2589560CULL,car,2,1,n))return false;
   U model=n.returns[0];if(!parkedProfiles.contains(model))return false;
+  if(!query_native(0xA03313B33C26950BULL,car,2,1,n)||!n.returns[0]){return false;}
   // A parked car must be stationary and have no driver. Errors are
   // distinct from an empty driver handle: fail closed on native failure.
-  if(!query_native(0x9C8175D8D69C4A3EULL,car,2,2,n)||n.returns[0]||n.returns[1])return false;
+  if(!query_native(0x9C8175D8D69C4A3EULL,car,2,2,n)||n.returns[0]||n.returns[1]){return false;}
   if(!query_native(0x5ACC207E04945AEFULL,car,2,1,n))return false;
   float speed=0;memcpy(&speed,n.returns,sizeof speed);
   if(!(speed>=0.0f&&speed<=0.5f))return false;
   char cur[10]{};
-  if(!plate(car,cur,nullptr,true))return false;
-  const auto* profile=parkedProfiles.match(model,cur);
-  if(!profile)return false;
+  if(!plate(car,cur,nullptr,true)){
+   if(parkedDisabled||failed)return false;
+   auto cached=recover_profile(car,model);
+   if(!cached||!cached->design){return false;}
+   vanity_style::ensure(car,cached->design,cached->mode,cached->spaces);
+   return true;
+  }
+  bool fallback=position::placeholder(cur);
+  const auto* profile=fallback?recover_profile(car,model):parkedProfiles.match(model,cur);
+  if(!profile||position::placeholder(profile->stock)||position::placeholder(profile->custom)){return false;}
   // Exact unique model + original/saved text only. Do not write the INI,
   // change vehicle persistence/ownership, or perturb the F8 selection.
   bool wrote=false;
-  if(*profile->custom&&!matches(cur,profile->custom)){
+  const char* target=*profile->custom?profile->custom:profile->stock;
+  if((fallback||*profile->custom)&&!matches(cur,target)){
    if(profile->design&&!vanity_style::prepare(car,profile->design,profile->mode))return true;
    char expected[10];strcpy(expected,cur);
-   if(!plate(car,cur,profile->custom,true,expected))return true;
+   if(!plate(car,cur,target,true,expected))return true;
    wrote=true;
   }
-  bool styled=!profile->design||vanity_style::ensure(car,profile->design,profile->mode);
+  bool styled=!profile->design||vanity_style::ensure(car,profile->design,profile->mode,profile->spaces);
+
   if(wrote)logmsg("VanIty: restored saved registration before entry.");
   if(styled&&profile->design){
+   parkedRestored=true;
    // Log the first successful parked restoration per session; regular
    // runtime binding logs identify any later vehicle/style changes.
    static bool logged=false;if(!logged){logged=true;trace("Parked restore: saved style restored before driver entry.");}
@@ -525,23 +558,28 @@ static void identify(U model,const char* currentText){
   if(parkedDirty&&!load_parked_profiles())return;
   if(!parkedEnabled||!parkedProfiles.count)return;
   if(!(ped==parkedPlayer)){
-   reset_parked_visit();parkedPlayer=ped;
+   reset_parked_visit();parkedPlayer=ped;parkedRestored=false;
    // Delay briefly until the player exists and the initial streaming
    // tick settles, avoiding new calls during the loading screen.
    parkedReadyAt=now+parked_restore::visitMs;
   }
   if(now<parkedReadyAt||(!parkedSchedule.pending()&&!parkedSchedule.due(now)))return;
+  vanity_style::installedThisBatch=false;
   LARGE_INTEGER began{},ended{};QueryPerformanceCounter(&began);
   if(parkedSchedule.due(now)&&!parkedSchedule.pending()){
    if(!present(ped))return;
+   static U retryAt=0;
+   if(now>=retryAt){lastUnavailable=nearbyUnavailable=false;retryAt=now+15000;}
    unsigned count=collect_parked(ped);
    parkedSchedule.begin(now,count);
   }
+  const bool wasRestored=parkedRestored;
   // Called only from the existing 750 ms script check while on foot.
   // Maximum eight candidate inspections, one matching restoration per
   // visit; no per-frame list calls or INI reads, no extra render hooks.
   for(unsigned left=parked_restore::batch;left&&parkedSchedule.pending()&&!parkedDisabled;--left)
    if(try_parked(parkedCandidates[parkedSchedule.take()]))break;
+  parkedSchedule.adapt(now,parkedReadyAt,wasRestored,parkedRestored);
   // Measure actual work (not frame rate) for the user's in-game
   // performance check. Aggregate, no per-frame or per-candidate logging.
   if(QueryPerformanceCounter(&ended)&&began.QuadPart&&ended.QuadPart>=began.QuadPart){
@@ -551,8 +589,9 @@ static void identify(U model,const char* currentText){
    static double sum=0,peak=0;
    if(frequency.QuadPart>0){
     double ms=(ended.QuadPart-began.QuadPart)*1000.0/frequency.QuadPart;
+    if(vanity_style::installedThisBatch){char msg[120];snprintf(msg,sizeof msg,"Park5 initial batch including renderer setup: %.3f ms",ms);trace(msg);return;}
     sum+=ms;if(ms>peak)peak=ms;++samples;
-    if(samples>=12&&now>=nextReport){
+    if(samples>=6&&now>=nextReport){
      char b[140];snprintf(b,sizeof b,"Parked restore work: %u batches average %.3f ms, peak %.3f ms.",samples,sum/samples,peak);trace(b);
      nextReport=now+60000;samples=0;sum=peak=0;
     }
@@ -620,7 +659,15 @@ static void identify(U model,const char* currentText){
  char cur[10]={};
  if(phase==2&&(!(car==selected)||model!=selectedModel)){report("VanIty: vehicle changed, cancelled");return;}
  if(interactive)trace("Driver and model OK");
- if(!plate(car,cur)){if(open||phase==2)report("VanIty: could not read plate");return;}
+ if(!plate(car,cur)){recheck=now+1500;if(open||phase==2)report("VanIty: could not read plate");return;}
+ if(position::placeholder(cur)){
+  auto p=recover_profile(car,model);
+  if(phase==2||!p||!plate(car,cur,*p->custom?p->custom:p->stock,false,"BOB  RU")){
+   if(interactive)report("Temporary plate detected. Wait for loading, then reopen.");
+   recheck=now+1500;return;
+  }
+  trace("Recovered placeholder from unique saved profile and vehicle copy.");
+ }
  if(phase==2){
  if(InterlockedCompareExchange(&cancelEditor,0,0)){trace("Apply cancelled before vehicle write");return;}
  if(strcmp(cur,seen)){report("VanIty: plate changed, cancelled");return;}
@@ -637,8 +684,10 @@ static void identify(U model,const char* currentText){
  if(wcscmp(verify,strcmp(cur,original)?val:L"")){report("Plate applied but save verification failed.");return;}
  haveFile=true;logmsg("VanIty: plate and profile verified");
  if(editorStyle){
-  if(!vanity_style::ensure(car,editorStyle,editorTint)){report("Plate text saved; custom style could not be bound. Style profile unchanged.");return;}
+  if(!vanity_style::ensure(car,editorStyle,editorTint,inputSpaces)){report("Plate text saved; custom style could not be bound. Style profile unchanged.");return;}
  }else vanity_style::clear_car(car);
+ wchar_t pos[2]={(wchar_t)(L'0'+inputSpaces),0};
+ if((inputSpaces||saved_spaces(k))&&(!WritePrivateProfileStringW(L"LeadingSpaces",k,inputSpaces?pos:nullptr,ini)||saved_spaces(k)!=inputSpaces)){report("Spacing could not be saved.");return;}
  if(!persist_style(k,editorStyle)){report("Plate applied but style save verification failed.");return;}
  if(!persist_tint(k,editorStyle?editorTint:vanity_tint::original)){report("Plate saved but lettering preference save failed.");return;}
  report(editorStyle?"Plate saved. Custom style will restore on a matching car.":!strcmp(cur,original)?"Original plate restored. Saved override removed.":strcmp(cur,input)?"Saved with game spacing. Original style selected.":"Plate saved. Original game style selected.");return;}
@@ -654,32 +703,35 @@ static void identify(U model,const char* currentText){
  trace("Gameplay input suppression active");
  wchar_t styleKey[64]{};MultiByteToWideChar(CP_UTF8,0,key,-1,styleKey,64);
  editorStyle=saved_style(styleKey);editorTint=editorStyle?saved_tint(styleKey):vanity_tint::original;
- game=front;strcpy(input,cur);snprintf(title,sizeof title,"VanIty  |  Original plate  %s",original);
+ game=front;unsigned pad=editorStyle?saved_spaces(styleKey):0;
+ if(pad+strlen(cur)>8)pad=0;
+ memset(input,' ',pad);strcpy(input+pad,cur);snprintf(title,sizeof title,"VanIty  |  Original plate  %s",original);
  InterlockedExchange(&state,1);HANDLE th=CreateThread(NULL,0,editor,NULL,0,NULL);
  if(th)CloseHandle(th);else{InterlockedExchange(&state,0);report("VanIty: editor unavailable");}
  return;}
  wchar_t k[64],val[16];MultiByteToWideChar(CP_UTF8,0,key,-1,k,64);
  char saved[16]={};
  if(GetPrivateProfileStringW(L"Plates",k,L"",val,16,ini)&&WideCharToMultiByte(CP_UTF8,0,val,-1,saved,16,NULL,NULL)&&valid(saved)&&!matches(cur,saved)){
+ if(position::placeholder(saved))return;
  if(plate(car,cur,saved)){strcpy(seen,cur);logmsg("VanIty: restored saved plate");}
  else {trace("VanIty: restore failed");recheck=~0ULL;return;}}
  int restoreStyle=saved_style(k);
  if(restoreStyle){
-  if(!vanity_style::ensure(car,restoreStyle,saved_tint(k)))trace("Custom style restore deferred; stock rendering retained.");
+  if(!vanity_style::ensure(car,restoreStyle,saved_tint(k),saved_spaces(k)))trace("Custom style restore deferred; stock rendering retained.");
  }else vanity_style::clear_car(car);
 }
 extern "C" __declspec(dllexport) int vise_plugin_init(const Host* host,Info* info){
- 
+
  if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,(LPCWSTR)&vise_plugin_init,&self))return 8;
  DWORD n=GetModuleFileNameW(self,ini,MAX_PATH);if(!n||n>=MAX_PATH-40)return 8;
  while(n&&ini[n-1]!=L'\\')--n;
  if(!n)return 8;wcscpy(ini+n,L"VanIty.ini");
  wcscpy(logfile,ini);wcscpy(logfile+n,L"VanIty.log");
- trace("VanIty 0.4.3 init");
+ trace("VanIty 0.5.0 init");
  if(!compatible(host)||!info||h||state){trace("Host ABI mismatch or duplicate init");return 2;}
  vanity_style::init(host,ini,n);
- *info={sizeof(Info),1,7,view("VanIty"),view("0.4.3"),view("Proper")};
+ *info={sizeof(Info),1,7,view("VanIty"),view("0.5.0"),view("Proper")};
  h=host;int result=h->register_tick(h->ctx,tick,nullptr,&token);
- if(result){trace("Tick registration failed");h=nullptr;}else logmsg("VanIty 0.4.3: F8 / Ctrl+Shift+V registered");return result;
+ if(result){trace("Tick registration failed");h=nullptr;}else logmsg("VanIty 0.5.0: F8 / Ctrl+Shift+V registered");return result;
 }
 extern "C" __declspec(dllexport) void vise_plugin_shutdown(const Host*){InterlockedExchange(&cancelEditor,1);vanity_style::clear_all();if(h){const Host* host=h;host->unregister_tick(host->ctx,token);h=nullptr;}}
