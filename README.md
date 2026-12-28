@@ -6,7 +6,7 @@
 ### by Proper
 
 > [!IMPORTANT]
-> **v0.5.1 hotfix — The shortcut changed from F8 to Home.** Press **Home** to open VanIty. This change helps avoid conflicts with other mods and improves VISE compatibility. **Ctrl + Shift + V** still works.
+> **Press Home to open or close VanIty.** Home replaced F8 to avoid mod conflicts. In v0.5.2, press **Page Up** from the editor to choose a state. Closing with Home discards unsaved edits.
 
 VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose a custom registration, select a state and plate design, and save your preferences per vehicle.
 
@@ -20,9 +20,16 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> Players should download the **VanIty-vX.X.X.zip** file in the release's Assets section (for v0.5.1, **VanIty-v0.5.1.zip**). Do not download the automatic Source code (zip) or Source code (tar.gz) archives; those are for developers.
+> Download **VanIty-v0.5.2.zip** from the release assets for the plugin and all 52 plate designs. The source archives are for developers.
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
+
+## What’s new in v0.5.2
+
+- Home opens and closes the editor. Page Up opens States from the main editor, and End opens Designs.
+- Parked vehicles now prefer a style saved directly for the current model and plate, even when older registrations point to the same text.
+- When you change registration text, VanIty can copy saved VI-Stance settings and Air Lift presets to a new plate. Existing destination profiles are left alone. Save your stance before changing the registration.
+- VanIty checks fewer plate entries while rendering and checks the current vehicle less often during steady driving.
 
 ## Features
 
@@ -58,12 +65,13 @@ Other builds are not guaranteed to be compatible.
 
 | Key | Action |
 | --- | --- |
-| Home or Ctrl + Shift + V | Open editor |
-| Home while editing | State selector |
+| Home | Open or close the editor without applying unsaved changes |
+| Ctrl + Shift + V | Alternate shortcut to open the editor |
+| Page Up in the main editor | Open States |
 | End | Design selector |
 | Up / Down or mouse wheel | Move one row |
-| Page Up / Down | Move 11 rows |
-| Enter | Confirm a selection; apply and save in main editor |
+| Page Up / Down in a list | Move 11 rows |
+| Enter | Confirm a selection or apply and save in main editor |
 | Esc | Back or cancel |
 
 ## Plate persistence
