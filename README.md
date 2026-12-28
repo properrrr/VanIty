@@ -24,12 +24,22 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 
 [Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
 
-## What’s new in v0.5.2
+## VanIty v0.5.2
 
-- Home opens and closes the editor. Page Up opens States from the main editor, and End opens Designs.
-- Parked vehicles now prefer a style saved directly for the current model and plate, even when older registrations point to the same text.
-- When you change registration text, VanIty can copy saved VI-Stance settings and Air Lift presets to a new plate. Existing destination profiles are left alone. Save your stance before changing the registration.
-- VanIty checks fewer plate entries while rendering and checks the current vehicle less often during steady driving.
+### Improvements
+- Added VI-Stance compatibility to preserve saved suspension settings and Air Lift presets when changing registrations.
+- Improved parked vehicle plate restoration before entering vehicles.
+- Fixed conflicting registration histories preventing saved plate designs from loading.
+- Optimized plate rendering and reduced background processing while driving.
+
+### Updated Controls
+- **Home** — Open and close VanIty.
+- **Page Up** — Open state selection from the main editor.
+- **End** — Open design selection.
+- **Ctrl + Shift + V** — Alternative opening shortcut.
+
+### Installation
+Extract into your VODKA directory and replace existing files when prompted. Keep your existing VanIty.ini to preserve saved plates.
 
 ## Features
 
@@ -50,7 +60,7 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 
 Other builds are not guaranteed to be compatible.
 
-## Installation
+## Detailed installation instructions
 
 1. Fully close VODKA.
 2. Install VISE if needed.
