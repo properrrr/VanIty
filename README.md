@@ -6,9 +6,9 @@
 ### by Proper
 
 > [!IMPORTANT]
-> **Press Home to open or close VanIty.** Home replaced F8 to avoid mod conflicts. In v0.5.2, press **Page Up** from the editor to choose a state. Closing with Home discards unsaved edits.
+> **Press Home to open or close VanIty.** Home replaced F8 to avoid mod conflicts. Press **Page Up** from the editor to choose a state. Closing with Home discards unsaved edits.
 
-VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose a custom registration, select a state and plate design, and save your preferences per vehicle.
+VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose the text displayed on your plate, select a state and plate design, and save your preferences per vehicle.
 
 <p align="center">
   <img src="assets/VanIty-editor.webp" width="536" alt="VanIty editor preview showing a Massachusetts plate">
@@ -20,26 +20,22 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 **[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
 
 > [!TIP]
-> Download **VanIty-v0.5.2.zip** from the release assets for the plugin and all 52 plate designs. The source archives are for developers.
+> Download **VanIty-v0.6.0.zip** from the release assets for the plugin and all 52 plate designs. The source archives are for developers.
 
-[Source code](src/) · [Build instructions](BUILD.md) · [Usage terms](NOTICE.md) · [Plate artwork credits](assets/Texture-Provenance.csv)
+For the exact v0.6.0 source and build instructions, use **VanIty-v0.6.0-Source.zip** or **VanIty-v0.6.0-Source.tar.gz** from the release assets.
 
-## VanIty v0.5.2
+## VanIty v0.6.0
 
 ### Improvements
-- Added VI-Stance compatibility to preserve saved suspension settings and Air Lift presets when changing registrations.
-- Improved parked vehicle plate restoration before entering vehicles.
-- Fixed conflicting registration histories preventing saved plate designs from loading.
-- Optimized plate rendering and reduced background processing while driving.
 
-### Updated Controls
-- **Home** — Open and close VanIty.
-- **Page Up** — Open state selection from the main editor.
-- **End** — Open design selection.
-- **Ctrl + Shift + V** — Alternative opening shortcut.
+- Change the displayed plate text without changing the vehicle’s underlying registration. This keeps VI-Stance from reapplying wheel and suspension settings during plate edits.
+- Improved lettering alignment and compatibility with vanilla plate designs, including UVC Black.
+- Save text, design and lettering color together. VanIty restores them on matching parked vehicles before entry and rechecks them while driving.
+- Reduced background work by skipping plate inspections for unsaved vehicle models, avoiding duplicate vehicle reads and preloading artwork for saved designs.
 
 ### Installation
-Extract into your VODKA directory and replace existing files when prompted. Keep your existing VanIty.ini to preserve saved plates.
+
+Extract **VanIty-v0.6.0.zip** into your VODKA directory and merge the `plugins` folder. Replace the supplied files and keep your existing `plugins/VanIty.ini` to preserve saved plates. No separate DMVI installation is required.
 
 ## Features
 
@@ -48,14 +44,14 @@ Extract into your VODKA directory and replace existing files when prompted. Keep
 - Automatic, Dark and White lettering choices, including a fix for vanilla plate styles that previously ignored the selected color.
 - State and design selectors with style counts and smooth keyboard/mouse navigation.
 - Automatic plate and design restoration for matching saved vehicles, including parked restoration.
-- Gameplay input protection while editing: typing F does not exit the vehicle and typing V no longer opens the map. Normal controls resume when the editor closes.
+- Gameplay input protection while editing. Typing F does not exit the vehicle and typing V no longer opens the map. Normal controls resume when the editor closes.
 - Lightweight idle and rendering paths, with no extra per-frame vehicle scans.
 
 ## Requirements
 
 - Windows x64
 - VODKA with game build 1.0.2.1
-- [VISE plugin loader](https://github.com/letilav0/VISE/releases) (the trainer menu is optional; you may continue using Kerosene)
+- [VISE plugin loader](https://github.com/letilav0/VISE/releases) (the trainer menu is optional)
 - Borderless or windowed mode recommended
 
 Other builds are not guaranteed to be compatible.
@@ -86,18 +82,20 @@ Other builds are not guaranteed to be compatible.
 
 ## Plate persistence
 
-VanIty stores text, design and lettering preferences in `plugins/VanIty.ini`. Matching uses the model and plate identity, not model alone. A randomized replacement vehicle may not match the original vehicle. Original (game) restores the native plate design.
+VanIty saves visual overrides in the `[VisualPlates]` section of `plugins/VanIty.ini` and reads older saved profiles. The game and other mods still see the underlying registration. Vehicles with the same model and native registration share an override. A randomized replacement vehicle may have a different registration.
+
+Choose **Original (game)** to restore the native design. Enter the original registration shown in the editor to restore the native text as well.
 
 ## Troubleshooting
 
 - Verify VISE loads the plugin and try Ctrl + Shift + V if Home is occupied.
-- If a plate fails to apply, try inserting a space between letters and digits.
+- If the registration is still loading, wait for the vehicle to finish loading and reopen the editor.
 - Use borderless or windowed mode if the editor is not visible.
 - Include your VODKA, VISE and VanIty versions, the game build and `plugins/VanIty.log` in [bug reports](https://github.com/properrrr/VanIty/issues).
 
 ## Credits
 
-Created by Proper. Thanks to [c4k3ss](https://github.com/c4k3ss/GTA-VI-Plate-Fix) for documenting the placeholder issue. VanIty handles recovery independently.
+Created by Proper. Thanks to [c4k3ss](https://github.com/c4k3ss/GTA-VI-Plate-Fix) for documenting the placeholder issue. Centering and local texture reading are adapted from [DMVI by UnimpressivelyRural](https://github.com/UnimpressivelyRural/dmvi). Third-party notices are included in the release archives.
 
 Plate imagery is credited in the downloadable README and [source reference index](assets/Texture-Provenance.csv); the artwork retains its respective rights. VISE SDK portions are licensed under the upstream [MIT license](VISE-LICENSE.txt).
 
