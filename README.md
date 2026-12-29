@@ -27,15 +27,26 @@ For the exact v0.6.0 source and build instructions, use **VanIty-v0.6.0-Source.z
 ## VanIty v0.6.0
 
 ### Improvements
+- Introduced a new visual plate system that preserves the vehicle's underlying registration.
+- Improved VI-Stance compatibility to prevent wheel sizing and suspension changes when editing plates.
+- Improved registration lettering alignment and native font compatibility.
+- Improved lettering color overrides across vanilla plate designs, including specialty plates.
+- Improved automatic plate restoration on parked vehicles before entering them.
+- Improved saving and restoration of custom text, designs and lettering colors.
+- Optimized background processing and reduced unnecessary vehicle inspections while driving.
+- Improved texture preloading and compatibility with updated VODKA builds.
+- Added readable date and time stamps to diagnostic logs.
 
-- Change the displayed plate text without changing the vehicle’s underlying registration. This keeps VI-Stance from reapplying wheel and suspension settings during plate edits.
-- Improved lettering alignment and compatibility with vanilla plate designs, including UVC Black.
-- Save text, design and lettering color together. VanIty restores them on matching parked vehicles before entry and rechecks them while driving.
-- Reduced background work by skipping plate inspections for unsaved vehicle models, avoiding duplicate vehicle reads and preloading artwork for saved designs.
+### Controls
+- **Home** — Open and close VanIty.
+- **Page Up** — Open state selection.
+- **End** — Open design selection.
+- **Ctrl + Shift + V** — Alternative opening shortcut.
 
 ### Installation
+Extract into your VODKA directory and replace existing files when prompted. Keep your existing VanIty.ini to preserve saved plates.
 
-Extract **VanIty-v0.6.0.zip** into your VODKA directory and merge the `plugins` folder. Replace the supplied files and keep your existing `plugins/VanIty.ini` to preserve saved plates. No separate DMVI installation is required.
+No additional plate mods are required.
 
 ## Features
 
