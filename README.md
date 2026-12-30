@@ -17,36 +17,44 @@ VanIty is a lightweight custom license plate editor for GTA VI on VODKA. Choose 
 
 ## 📥 Download VanIty
 
-**[Download VanIty for Windows — GitHub Releases](https://github.com/properrrr/VanIty/releases)**
+**[Download VanIty v0.6.1 for Windows](https://github.com/properrrr/VanIty/releases/download/v0.6.1/VanIty-v0.6.1.zip)** · [Release notes](https://github.com/properrrr/VanIty/releases/tag/v0.6.1)
 
-> [!TIP]
-> Download **VanIty-v0.6.0.zip** from the release assets for the plugin and all 52 plate designs. The source archives are for developers.
+The player ZIP includes the plugin and all 52 designs. Developers can download the matching source as a [ZIP](https://github.com/properrrr/VanIty/releases/download/v0.6.1/VanIty-v0.6.1-Source.zip) or [tar.gz](https://github.com/properrrr/VanIty/releases/download/v0.6.1/VanIty-v0.6.1-Source.tar.gz).
 
-For the exact v0.6.0 source and build instructions, use **VanIty-v0.6.0-Source.zip** or **VanIty-v0.6.0-Source.tar.gz** from the release assets.
+> [!IMPORTANT]
+> **Back up your saves before updating.** Automatic registration repair is on by default and can change saved `BOB  RU` registrations across saves on this installation. Remove the standalone `vi_platefix.asi` if installed. Keep your existing `plugins/VanIty.ini`.
 
-## VanIty v0.6.0
+## Latest updates
 
-### Improvements
-- Introduced a new visual plate system that preserves the vehicle's underlying registration.
-- Improved VI-Stance compatibility to prevent wheel sizing and suspension changes when editing plates.
-- Improved registration lettering alignment and native font compatibility.
-- Improved lettering color overrides across vanilla plate designs, including specialty plates.
-- Improved automatic plate restoration on parked vehicles before entering them.
-- Improved saving and restoration of custom text, designs and lettering colors.
-- Optimized background processing and reduced unnecessary vehicle inspections while driving.
-- Improved texture preloading and compatibility with updated VODKA builds.
-- Added readable date and time stamps to diagnostic logs.
+### [v0.6.1](https://github.com/properrrr/VanIty/releases/tag/v0.6.1) · Automatic registration repair
 
-### Controls
-- **Home** — Open and close VanIty.
-- **Page Up** — Open state selection.
-- **End** — Open design selection.
-- **Ctrl + Shift + V** — Alternative opening shortcut.
+- VanIty now repairs the exact `BOB  RU` placeholder when the game stores or retrieves a vehicle. Valid registrations stay intact. No separate repair mod is required.
+- Open the editor even while a car has a temporary registration. **Apply and save** remembers the text, design and lettering color automatically.
+- Recover a previous custom plate after repair. Open **Home**, check the suggested plate and press **Enter** to link it to the new registration.
+- Improved compatibility with garage mods and saved vehicles while preserving existing profiles and settings.
+- Reduced background vehicle inspections, repeated memory checks and logging overhead. Parked vehicle checks run in smaller batches, and the log summarizes timing every 30 seconds.
 
-### Installation
-Extract into your VODKA directory and replace existing files when prompted. Keep your existing VanIty.ini to preserve saved plates.
+<details>
+<summary><strong>v0.6.0 · Visual plates and VI-Stance compatibility</strong></summary>
 
-No additional plate mods are required.
+- Visual edits preserve the original registration so VI-Stance can keep wheel and suspension settings in place.
+- Improved lettering alignment, native font and color support, parked vehicle restoration and profile saving.
+- Improved texture preloading and compatibility with updated VODKA builds. Added timestamps to diagnostic logs.
+
+[Full v0.6.0 notes](https://github.com/properrrr/VanIty/releases/tag/v0.6.0)
+
+</details>
+
+<details>
+<summary><strong>v0.5.3 · Performance and startup improvements</strong></summary>
+
+- Reduced initial rendering stutter by preloading saved plate designs and spreading background work across frames.
+- Optimized parked vehicle restoration and reduced redundant memory queries and configuration writes.
+- Updated to the VISE v1.2.1 SDK while retaining all 52 designs and existing controls.
+
+[Full v0.5.3 notes](https://github.com/properrrr/VanIty/releases/tag/v0.5.3)
+
+</details>
 
 ## Features
 
@@ -69,14 +77,18 @@ Other builds are not guaranteed to be compatible.
 
 ## Detailed installation instructions
 
-1. Fully close VODKA.
+1. Close VODKA. Back up your saves and move any standalone `vi_platefix.asi` outside the game folder.
 2. Install VISE if needed.
-3. Download the player ZIP from Releases.
+3. Download [VanIty-v0.6.1.zip](https://github.com/properrrr/VanIty/releases/download/v0.6.1/VanIty-v0.6.1.zip).
 4. Extract into the VODKA root, merging the included `plugins` folder. Allow replacement of VanIty.asi and the supplied plate collection. Do not create a nested plugins folder.
 5. Leave your existing `plugins/VanIty.ini` and VISE files in place. Back up any custom plate artwork or catalog before upgrading.
 6. Launch, sit in the driver's seat, and press Home.
 
-**Updating from v0.4.x?** Install the full player package for the updated catalog and Florida artwork. Keep your INI.
+### Automatic repair settings
+
+To disable repair, set `RepairBOBRU=0` under `[Options]` in `plugins/VanIty.ini` and restart the game. Set it to `1` to enable repair again. Disabling repair does not undo changes already saved.
+
+If a car is already out, store it and retrieve it again. Until it receives a real registration, cars of the same model with the placeholder share one saved plate when driven. Check any suggestion before applying it to a repaired car.
 
 ## Controls
 
@@ -93,20 +105,20 @@ Other builds are not guaranteed to be compatible.
 
 ## Plate persistence
 
-VanIty saves visual overrides in the `[VisualPlates]` section of `plugins/VanIty.ini` and reads older saved profiles. The game and other mods still see the underlying registration. Vehicles with the same model and native registration share an override. A randomized replacement vehicle may have a different registration.
+VanIty saves regular visual overrides in the `[VisualPlates]` section of `plugins/VanIty.ini` and reads older saved profiles. Visual edits leave the underlying registration intact. Automatic repair can change a placeholder, which may affect other mods that identify cars by registration. Vehicles with the same model and native registration share an override. A randomized replacement vehicle may have a different registration.
 
 Choose **Original (game)** to restore the native design. Enter the original registration shown in the editor to restore the native text as well.
 
 ## Troubleshooting
 
 - Verify VISE loads the plugin and try Ctrl + Shift + V if Home is occupied.
-- If the registration is still loading, wait for the vehicle to finish loading and reopen the editor.
+- If the placeholder persists after retrieval, check `plugins/VanIty-Repair.log` and include it with your bug report.
 - Use borderless or windowed mode if the editor is not visible.
 - Include your VODKA, VISE and VanIty versions, the game build and `plugins/VanIty.log` in [bug reports](https://github.com/properrrr/VanIty/issues).
 
 ## Credits
 
-Created by Proper. Thanks to [c4k3ss](https://github.com/c4k3ss/GTA-VI-Plate-Fix) for documenting the placeholder issue. Centering and local texture reading are adapted from [DMVI by UnimpressivelyRural](https://github.com/UnimpressivelyRural/dmvi). Third-party notices are included in the release archives.
+Created by Proper. Automatic registration repair is adapted from [GTA VI Plate Fix by c4k3ss](https://github.com/c4k3ss/GTA-VI-Plate-Fix) under the Wavestar Noncommercial License 1.0. Centering and local texture reading are adapted from [DMVI by UnimpressivelyRural](https://github.com/UnimpressivelyRural/dmvi). Third-party notices are included in the release archives.
 
 Plate imagery is credited in the downloadable README and [source reference index](assets/Texture-Provenance.csv); the artwork retains its respective rights. VISE SDK portions are licensed under the upstream [MIT license](VISE-LICENSE.txt).
 
